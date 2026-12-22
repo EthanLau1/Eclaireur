@@ -8,15 +8,15 @@ async function check(result){
  if(!model||result.origin!=='input')return result;
  const {gap,...params}=model;
  const skip=()=>{
-  if(process.env.ESURANCE_ENGINE==='ortools')throw error('独立求解暂不可用，严格模式已停止输出。',503);
+  if(process.env.ECLAIREUR_ENGINE==='ortools')throw error('独立求解暂不可用，严格模式已停止输出。',503);
   return ({...result,verification:'rule',facts:[...result.facts,'本次按输入公式计算，未完成独立求解复核。']});
  };
- if(process.env.ESURANCE_ENGINE==='native'||running>=3||
+ if(process.env.ECLAIREUR_ENGINE==='native'||running>=3||
    Object.values(model).some(v=>v!==null&&(!Number.isSafeInteger(v)||v<0||v>1e9)))return skip();
  running++;
  try{
   const answer=await new Promise(resolve=>{
-   const cp=execFile(process.env.ESURANCE_PYTHON||path.join(__dirname,'../.venv/bin/python'),[path.join(__dirname,'capacity.py')],{timeout:4000},(err,out)=>{
+   const cp=execFile(process.env.ECLAIREUR_PYTHON||path.join(__dirname,'../.venv/bin/python'),[path.join(__dirname,'capacity.py')],{timeout:4000},(err,out)=>{
     if(err)return resolve(null);
     try{resolve(JSON.parse(out))}catch{resolve(null)}
    });

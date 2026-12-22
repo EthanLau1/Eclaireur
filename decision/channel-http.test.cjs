@@ -1,10 +1,10 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const crypto=require('node:crypto'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http');
-const root=fs.mkdtempSync(path.join(os.tmpdir(),'department-http-'));process.env.ESURANCE_LOCAL=root;
+const root=fs.mkdtempSync(path.join(os.tmpdir(),'department-http-'));process.env.ECLAIREUR_LOCAL=root;
 const tokenA='education-test-token-123456789',tokenB='finance-test-token-123456789';
 const principal=(token,space)=>({digest:crypto.createHash('sha256').update(token).digest('hex'),space,roles:['派发','财政局','教育局','学校','建设方','人事部门','资源管理','审批','执行'],write:true});
-process.env.ESURANCE_PRINCIPALS=JSON.stringify([principal(tokenA,'education'),principal(tokenB,'finance')]);
+process.env.ECLAIREUR_PRINCIPALS=JSON.stringify([principal(tokenA,'education'),principal(tokenB,'finance')]);
 test('two nodes exchange an authorized task over HTTP and deduplicate retries',async t=>{
  let handleA,handleB;
  const aServer=http.createServer((req,res)=>handleA(req,res,new URL(req.url,'http://localhost').pathname));

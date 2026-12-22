@@ -16,7 +16,7 @@ async function read(req){
  try{return JSON.parse(s)}catch{throw error('JSON 格式有误')}
 }
 function router(port,profiles,channelConfig=null){
- if(channelConfig&&(!process.env.ESURANCE_PRINCIPALS||!channelConfig.space))throw Error('部门通信需要身份配置与指定数据空间');
+ if(channelConfig&&(!process.env.ECLAIREUR_PRINCIPALS||!channelConfig.space))throw Error('部门通信需要身份配置与指定数据空间');
  const authorize=require('./access.cjs').access(),services=new Map();
  const service=who=>{
   if(!services.has(who.space))services.set(who.space,require('./api.cjs')(profiles,build,who.roles===null?null:who.space,who.space===channelConfig?.space?channelConfig:null));

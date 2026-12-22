@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-process.env.ESURANCE_LOCAL=fs.mkdtempSync(path.join(os.tmpdir(),'workflow-'));
+process.env.ECLAIREUR_LOCAL=fs.mkdtempSync(path.join(os.tmpdir(),'workflow-'));
 const init=require('./api.cjs');
 test('all roles confirm latest plan before approval, execution and independent verification',async()=>{
  const api=init(null,'test'),{cases,keys}=await api('catalog'),c=cases[3];

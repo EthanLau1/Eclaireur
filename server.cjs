@@ -3,23 +3,23 @@ const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const engine=require('./src/esurance-engine.js');
+const engine=require('./src/Eclaireur-engine.js');
 const data={version:'code-only-v2'};
 const {discover}=require('./decision/discovery.cjs');
 const {check}=require('./decision/check.cjs');
 const profiles=require('./src/profiles.js')(engine);
 const appDirectory=path.join(__dirname,'src');
-const port=Number(process.env.ESURANCE_PORT||8787);
-const localDirectory=process.env.ESURANCE_LOCAL||path.join(__dirname,'.local');
+const port=Number(process.env.ECLAIREUR_PORT||8787);
+const localDirectory=process.env.ECLAIREUR_LOCAL||path.join(__dirname,'.local');
 const buildHash=crypto.createHash('sha256');
-for(const name of ['input-analysis.js','charts.js','dashboard.css','esurance-engine.js','profiles.js','esurance-ui.js','Esurance行动工作台.html']){
+for(const name of ['input-analysis.js','charts.js','dashboard.css','Eclaireur-engine.js','profiles.js','Eclaireur-ui.js','Eclaireur行动工作台.html']){
  buildHash.update(fs.readFileSync(path.join(appDirectory,name)));
 }
 for(const name of ['decision/watch.cjs','decision/discovery.cjs','decision/check.cjs','decision/capacity.py','server.cjs'])buildHash.update(fs.readFileSync(path.join(__dirname,name)));
 for(const name of fs.readdirSync(path.join(__dirname,'analysis')).sort().filter(name=>/\.(?:cjs|js|html|css)$/.test(name)))buildHash.update(fs.readFileSync(path.join(__dirname,'analysis',name)));
 buildHash.update(require('./decision/http.cjs').build);
 const build=buildHash.digest('hex').slice(0,16);
-if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('ESURANCE_PORT 需要为 1024—65535 的整数');
+if(!Number.isInteger(port)||port<1024||port>65535)throw new Error('ECLAIREUR_PORT 需要为 1024—65535 的整数');
 const sourceChecks=[];
 const sampleReady=true;
 const publicFiles=new Map();
@@ -27,10 +27,10 @@ function allowFile(href,filename){
  const urlPath=new URL(href,'http://localhost/').pathname;
  publicFiles.set(decodeURIComponent(urlPath),filename);
 }
-for(const filename of ['input-analysis.js','charts.js','dashboard.css','Esurance行动工作台.html','esurance-engine.js','esurance-ui.js','profiles.js']){
+for(const filename of ['input-analysis.js','charts.js','dashboard.css','Eclaireur行动工作台.html','Eclaireur-engine.js','Eclaireur-ui.js','profiles.js']){
  allowFile(filename,path.join(appDirectory,filename));
 }
-publicFiles.set('/',path.join(appDirectory,'Esurance行动工作台.html'));
+publicFiles.set('/',path.join(appDirectory,'Eclaireur行动工作台.html'));
 for(const name of ['index.html','workbench.js','workbench.css'])allowFile('/analysis/'+name,path.join(__dirname,'analysis',name));
 publicFiles.set('/analysis',path.join(__dirname,'analysis','index.html'));
 const mime={'.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.csv':'text/csv; charset=utf-8','.md':'text/plain; charset=utf-8','.pdf':'application/pdf'};
@@ -72,7 +72,7 @@ function analyze(body){
 const authorize=require('./decision/access.cjs').access();
 const monitor=require('./decision/watch.cjs').monitor(build,path.join(localDirectory,'monitor.sqlite'));
 const analysis=require('./analysis/http.cjs').workspace(path.resolve(localDirectory,'analysis'));
-const channelConfig=process.env.ESURANCE_EXCHANGE_CONFIG?JSON.parse(fs.readFileSync(process.env.ESURANCE_EXCHANGE_CONFIG,'utf8')):null;
+const channelConfig=process.env.ECLAIREUR_EXCHANGE_CONFIG?JSON.parse(fs.readFileSync(process.env.ECLAIREUR_EXCHANGE_CONFIG,'utf8')):null;
 const decision=require('./decision/http.cjs').router(port,undefined,channelConfig);
 const server=http.createServer(async(request,response)=>{
  try{
@@ -132,5 +132,5 @@ server.on('error',error=>{
  console.error('本地服务启动失败',error.code||error.message);
  process.exitCode=1;
 });
-server.listen(port,'127.0.0.1',()=>{analysis.start();console.log('Esurance本地分析服务已启动 http://127.0.0.1:'+port)});
+server.listen(port,'127.0.0.1',()=>{analysis.start();console.log('Eclaireur本地分析服务已启动 http://127.0.0.1:'+port)});
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>{analysis.stop();server.close(()=>process.exit(0))});

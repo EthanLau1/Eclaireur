@@ -100,7 +100,7 @@ function discover(job,body) {
 }
 
 async function feedTick(now) {
-  const feedRoot=process.env.ESURANCE_IMPORT_DIR;
+  const feedRoot=process.env.ECLAIREUR_IMPORT_DIR;
   if (!feedRoot) return;
   const base=fs.realpathSync(feedRoot);
   for (const feed of store.db.prepare('SELECT * FROM feeds ORDER BY checked ASC LIMIT 64').all()) {
@@ -127,7 +127,7 @@ async function feedTick(now) {
           store.db.prepare('INSERT OR REPLACE INTO feed_files VALUES(?,?,?)').run(feed.dataset,item.name,stamp);
         });
       } catch(err) {
-        console.warn('Esurance 增量文件待重试',err.code||'INCREMENTAL_FAILED');
+        console.warn('Eclaireur 增量文件待重试',err.code||'INCREMENTAL_FAILED');
       }
     }
     store.db.prepare('UPDATE feeds SET checked=? WHERE dataset=?').run(now,feed.dataset);
@@ -145,7 +145,7 @@ async function run() {
       const now=Date.now();
       if (now>=nextFeed) {
         nextFeed=now+3000;
-        try { await feedTick(now); } catch (err) { console.warn('Esurance 增量目录暂不可用',err.code||'FEED_UNAVAILABLE'); }
+        try { await feedTick(now); } catch (err) { console.warn('Eclaireur 增量目录暂不可用',err.code||'FEED_UNAVAILABLE'); }
       }
       if (now>=nextAlerts) {
         nextAlerts=now+5000;
@@ -160,10 +160,10 @@ async function run() {
         else throw invalid('无法识别的任务');
       } catch (error) {
         store.fail(job.id,runner,error);
-        console.warn('Esurance 后台任务',job.id,error.code||'JOB_FAILED',error.status?'':error.stack);
+        console.warn('Eclaireur 后台任务',job.id,error.code||'JOB_FAILED',error.status?'':error.stack);
       }
     } catch (error) {
-      console.warn('Esurance 后台进程重试',error.code||'WORKER_ERROR');
+      console.warn('Eclaireur 后台进程重试',error.code||'WORKER_ERROR');
       await sleep(1000);
     }
   }

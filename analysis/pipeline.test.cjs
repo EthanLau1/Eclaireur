@@ -11,7 +11,7 @@ const {analyze,dayShift}=require('./patterns.cjs');
 const {putPolicy,evaluateDataset}=require('./alerts.cjs');
 
 function temp(t) {
-  const p=fs.mkdtempSync(path.join(os.tmpdir(),'esurance-pipeline-test-'));
+  const p=fs.mkdtempSync(path.join(os.tmpdir(),'Eclaireur-pipeline-test-'));
   t.after(()=>fs.rmSync(p,{recursive:true,force:true}));
   return p;
 }

@@ -1,6 +1,6 @@
-# Esurance
+# Eclaireur
 
-Esurance 是一个决策支持原型，面向**拥有持续积累的业务数据，希望从历史变化中发现规律，并且能够根据这些规律提前采取行动的组织**。
+Eclaireur 是一个决策支持原型，面向**拥有持续积累的业务数据，希望从历史变化中发现规律，并且能够根据这些规律提前采取行动的组织**。
 
 项目源于杭州 AI 数据大赛中的一个问题：如果上游水质变化总比下游异常早出现，监测人员能否在异常发生前收到提醒，及时安排采样？要回答它，既要核对这种现象在新数据中是否重现，也要扣除数据上报和人员响应所需的时间。
 
@@ -24,10 +24,10 @@ Esurance 是一个决策支持原型，面向**拥有持续积累的业务数据
   <tbody>
     <tr>
       <td valign="top">
-        <a href="assets/government-case.png"><img src="assets/government-case.png" alt="Esurance 政务端水质复核案例，展示历史读数、预测与实测对比、复核动作和部门协作" width="100%"></a>
+        <a href="assets/government-case.png"><img src="assets/government-case.png" alt="Eclaireur 政务端水质复核案例，展示历史读数、预测与实测对比、复核动作和部门协作" width="100%"></a>
       </td>
       <td valign="top">
-        <a href="assets/enterprise-case.png"><img src="assets/enterprise-case.png" alt="Esurance 企业端物流案例，展示车流参考推演、运力核对、成本影响和岗位协作" width="100%"></a>
+        <a href="assets/enterprise-case.png"><img src="assets/enterprise-case.png" alt="Eclaireur 企业端物流案例，展示车流参考推演、运力核对、成本影响和岗位协作" width="100%"></a>
       </td>
     </tr>
     <tr>
@@ -86,7 +86,7 @@ P0 优先解决分析范围和结果可信度。P1 关注提醒能否转化为�
 
 按各工具官方文档对照具体能力，未做同数据集性能测试。以下工具覆盖不同环节，不作综合排名。
 
-| 参考工具 | 可借鉴的能力 | Esurance 的差距 |
+| 参考工具 | 可借鉴的能力 | Eclaireur 的差距 |
 | --- | --- | --- |
 | [Apache Spark Structured Streaming](https://spark.apache.org/docs/latest/streaming/index.html) | 分布式增量计算、检查点与故障恢复 | 目前主要依靠单机任务和 SQLite，尚无跨节点计算与恢复验证。 |
 | [tsfresh](https://tsfresh.readthedocs.io/en/latest/text/feature_filtering.html) | 对时间序列特征做显著性检验，并控制多重检验中的错误发现 | 批量筛查尚缺同等的统计控制。候选越多，偶然命中的风险越值得关注。 |
@@ -95,7 +95,7 @@ P0 优先解决分析范围和结果可信度。P1 关注提醒能否转化为�
 
 ## 技术架构
 
-Esurance 采用轻量化 Web 架构，结合数据分析、历史回测、规则计算和数据可视化，实现从数据处理、趋势分析、风险预警到行动建议的完整流程。
+Eclaireur 采用轻量化 Web 架构，结合数据分析、历史回测、规则计算和数据可视化，实现从数据处理、趋势分析、风险预警到行动建议的完整流程。
 
 ### 1. 前端与数据可视化
 
@@ -150,12 +150,12 @@ Esurance 采用轻量化 Web 架构，结合数据分析、历史回测、规则
 需要 Node.js 22.13 或更新版本。内置求解器可直接运行，启动服务无需安装第三方依赖。
 
 ```sh
-git clone https://github.com/EthanLau1/Esurance.git
-cd Esurance
+git clone https://github.com/EthanLau1/Eclaireur.git
+cd Eclaireur
 npm start
 ```
 
-打开 <http://127.0.0.1:8787>。直接用浏览器打开 `src/Esurance行动工作台.html` 也可离线运行通用计算。服务只监听本机地址；可通过 `ESURANCE_PORT` 环境变量调整端口。
+打开 <http://127.0.0.1:8787>。直接用浏览器打开 `src/Eclaireur行动工作台.html` 也可离线运行通用计算。服务只监听本机地址；可通过 `ECLAIREUR_PORT` 环境变量调整端口。
 
 Python 3.9 或更新版本可运行 `python3 prepare_data.py --help` 查看本地处理工具的参数。数据和生成结果应保存在本仓库之外。
 
@@ -175,11 +175,11 @@ Python 3.9 或更新版本可运行 `python3 prepare_data.py --help` 查看本�
 
 本地原型已对五组数据场景运行 12 项预设回归用例，结果全部符合预期。对未见数据和新任务的适用性仍需进一步验证。
 
-GitHub 仓库提供 Esurance 的前后端技术代码、测试和界面截图。数据使用应遵循具体来源的授权范围和适用条款。
+GitHub 仓库提供 Eclaireur 的前后端技术代码、测试和界面截图。数据使用应遵循具体来源的授权范围和适用条款。
 
 ## 使用与权利
 
-本仓库包含 Esurance 的前后端代码、运行方式、必要的技术说明及界面截图。为遵循数据授权、隐私保护与合规使用要求，除截图中的案例展示外，仓库不提供原始数据、业务数据、研究结论文件或相关报告。
+本仓库包含 Eclaireur 的前后端代码、运行方式、必要的技术说明及界面截图。为遵循数据授权、隐私保护与合规使用要求，除截图中的案例展示外，仓库不提供原始数据、业务数据、研究结论文件或相关报告。
 
 实际使用时，请在取得合法授权后，于本地配置所需数据，并遵守适用的法律法规及数据使用约定。
 

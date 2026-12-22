@@ -32,7 +32,7 @@ function prepare(record,requested=[]){
  return record;
 }
 module.exports=function(profiles,build,space=null,channelConfig=null){
- const root=process.env.ESURANCE_LOCAL||path.join(__dirname,'../.local');
+ const root=process.env.ECLAIREUR_LOCAL||path.join(__dirname,'../.local');
  const {append,latest,list,channel,ledger}=connect(space?path.join(root,'spaces',space):root,build,channelConfig);
  const domain=catalog(profiles),scenarios=domain.scenarios;
  const run=async function(action,b,actor=null){

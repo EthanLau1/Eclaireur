@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const engine=require('./esurance-engine'),create=require('./profiles');
+const engine=require('./Eclaireur-engine'),create=require('./profiles');
 const p=create(engine),run=(text,i=1)=>p.analyze(i,'','',text);
 const order='订单1700套，8周后交货，周产能200套，';
 test('只用已确认且可分配的数量',()=>{

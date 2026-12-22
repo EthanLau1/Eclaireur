@@ -2,7 +2,7 @@
 const {createHash}=require('node:crypto');
 const {error}=require('./store.cjs');
 // No tenant ID or permission supplied in the request body is trusted.
-function access(config=process.env.ESURANCE_PRINCIPALS){
+function access(config=process.env.ECLAIREUR_PRINCIPALS){
  if(config===undefined)return ()=>({space:'local',roles:null,write:true});
  const users=JSON.parse(config);
  if(!Array.isArray(users)||!users.length||new Set(users.map(u=>u.digest)).size!==users.length||

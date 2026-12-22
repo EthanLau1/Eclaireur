@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-process.env.ESURANCE_LOCAL=fs.mkdtempSync(path.join(os.tmpdir(),'esurance-test-'));
+process.env.ECLAIREUR_LOCAL=fs.mkdtempSync(path.join(os.tmpdir(),'Eclaireur-test-'));
 const init=require('./api.cjs');
 const api=init(null,'test');
 const throws=status=>e=>e.status===status;
@@ -24,7 +24,7 @@ test('six domain contracts, concurrency, receipts, restart, closed records',asyn
   const p=Object.fromEntries(keys.map((k,i)=>[k,c.sample[i]]));
   const v=await api('preview',{p});
   assert.equal(v.length,3);
-  if(process.env.ESURANCE_ENGINE==='ortools')assert.match(v[2].engine,/OR-Tools/);
+  if(process.env.ECLAIREUR_ENGINE==='ortools')assert.match(v[2].engine,/OR-Tools/);
  }
  const c=cases[3],p=Object.fromEntries(keys.map((k,i)=>[k,c.sample[i]]));
  const body={caseId:c.id,p,choice:'combined',source:'合成',owner:'测试岗',title:'<example>',deadline:new Date(Date.now()+3600000).toISOString()};

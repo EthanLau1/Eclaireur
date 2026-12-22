@@ -6,9 +6,9 @@ const {error}=require('./store.cjs');
 const {keys}=require('./domains.cjs');
 const native=require('./native.cjs');
 const fs=require('node:fs');
-const python=process.env.ESURANCE_PYTHON||path.join(root,'.venv/bin/python');
-const engine=process.env.ESURANCE_ENGINE||'auto';
-if(!['auto','native','ortools'].includes(engine))throw Error('Unknown ESURANCE_ENGINE');
+const python=process.env.ECLAIREUR_PYTHON||path.join(root,'.venv/bin/python');
+const engine=process.env.ECLAIREUR_ENGINE||'auto';
+if(!['auto','native','ortools'].includes(engine))throw Error('Unknown ECLAIREUR_ENGINE');
 let running=0;
 async function solve(p){
  if(!p||keys.some(k=>!Number.isSafeInteger(p[k])||p[k]<(k==='per'||k.endsWith('Cost')?1:0)||p[k]>(k==='budget'?1e12:1e7)))throw error('请核对数量和单价，必须为范围内的整数');

@@ -5,7 +5,7 @@ async function freePort(){const s=http.createServer();await new Promise((ok,bad)
 const hash=t=>crypto.createHash('sha256').update(t).digest('hex');
 const privatePem=k=>k.export({type:'pkcs8',format:'pem'}),publicPem=k=>k.export({type:'spki',format:'pem'});
 test('three independent processes exchange tasks and receipts after a restart',async t=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'esurance-three-'));
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'Eclaireur-three-'));
  const names=['education','finance','construction'],ports=[];for(const name of names)ports.push(await freePort());
  const pairs=names.map(()=>crypto.generateKeyPairSync('ed25519'));
  const token=names.map(n=>'synthetic-'+n+'-0123456789'),verify='synthetic-verifier-0123456789';
@@ -20,9 +20,9 @@ test('three independent processes exchange tasks and receipts after a restart',a
  const processes=new Set();
  async function start(i){
   const dir=path.join(root,names[i]);fs.mkdirSync(dir,{recursive:true});const file=path.join(dir,'config.json');fs.writeFileSync(file,JSON.stringify(configs[i]),{mode:0o600});
-  const p=spawn(process.execPath,['decision/start.cjs'],{cwd:path.join(__dirname,'..'),env:{...process.env,ESURANCE_PORT:String(ports[i]),ESURANCE_STANDALONE:'1',ESURANCE_LOCAL:dir,ESURANCE_PRINCIPALS:JSON.stringify(principals),ESURANCE_EXCHANGE_CONFIG:file},stdio:['ignore','pipe','pipe']});processes.add(p);
+  const p=spawn(process.execPath,['decision/start.cjs'],{cwd:path.join(__dirname,'..'),env:{...process.env,ECLAIREUR_PORT:String(ports[i]),ECLAIREUR_STANDALONE:'1',ECLAIREUR_LOCAL:dir,ECLAIREUR_PRINCIPALS:JSON.stringify(principals),ECLAIREUR_EXCHANGE_CONFIG:file},stdio:['ignore','pipe','pipe']});processes.add(p);
   let stdout='',stderr='';p.stderr.on('data',x=>stderr+=x);
-  await new Promise((ok,bad)=>{const timer=setTimeout(()=>bad(Error('node startup timed out')),10000);p.stdout.on('data',x=>{stdout+=x;if(stdout.includes('Esurance http')){clearTimeout(timer);ok()}});p.once('exit',code=>{clearTimeout(timer);bad(Error('node exited '+code+' '+stderr))})});return p;
+  await new Promise((ok,bad)=>{const timer=setTimeout(()=>bad(Error('node startup timed out')),10000);p.stdout.on('data',x=>{stdout+=x;if(stdout.includes('Eclaireur http')){clearTimeout(timer);ok()}});p.once('exit',code=>{clearTimeout(timer);bad(Error('node exited '+code+' '+stderr))})});return p;
  }
  t.after(()=>{for(const p of processes)p.kill('SIGTERM')});
  const procs=[];for(let i=0;i<3;i++)procs.push(await start(i));

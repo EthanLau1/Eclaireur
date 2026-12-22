@@ -279,5 +279,5 @@ function evaluate(target,columns,times,season,now,build,digest){
  }
  const api={analyze,parse,compare,evidence,score,evaluate};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
- else globalThis.EsuranceInput=api;
+ else globalThis.EclaireurInput=api;
 })();

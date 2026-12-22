@@ -184,7 +184,7 @@ function draw(metric){
   const points=metric.points.slice(-28);
   const consecutive=points.every((p,i)=>i===0||Date.parse(p.day)-Date.parse(points[i-1].day)===86400000);
   if(points.length>1&&consecutive&&points.every(p=>p.value>=0)){
-    plot.append(EsuranceCharts.graph({type:'lines',title:metric.label+' · '+metric.object,unit:metric.unit,
+    plot.append(EclaireurCharts.graph({type:'lines',title:metric.label+' · '+metric.object,unit:metric.unit,
       labels:points.map(p=>p.day.slice(5)),series:[[metric.label,points.map(p=>p.value)]]}));
   }else{
     const chart=el('div',undefined,'viz'),max=Math.max(1,...points.map(p=>Math.abs(p.value)));

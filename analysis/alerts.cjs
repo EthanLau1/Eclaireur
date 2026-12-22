@@ -4,7 +4,7 @@ const {clock, hash, invalid} = require('./data.cjs');
 const {dayShift} = require('./patterns.cjs');
 const {iso} = require('./db.cjs');
 
-const recipientDirectory = JSON.parse(process.env.ESURANCE_ALERT_RECIPIENTS || '{}');
+const recipientDirectory = JSON.parse(process.env.ECLAIREUR_ALERT_RECIPIENTS || '{}');
 const allowedRecipient = (space,role,now) => {
   if (space==='local' && role==='本地值班') return true;
   const entry = Object.hasOwn(recipientDirectory,space) && recipientDirectory[space];

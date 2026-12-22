@@ -1,6 +1,6 @@
 'use strict';
-const EsuranceCharts=(()=>{
- const fmt=EsuranceEngine.fmt;
+const EclaireurCharts=(()=>{
+ const fmt=EclaireurEngine.fmt;
  const el=(tag,cls,text)=>{
   const n=document.createElement(tag);
   if(cls)n.className=cls;

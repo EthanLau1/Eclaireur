@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const engine=require('./esurance-engine');
+const engine=require('./Eclaireur-engine');
 const profiles=require('./profiles')(engine);
 const analyze=(s,role=1)=>profiles.analyze(role,'','',s);
 const {check}=require('../decision/check.cjs');
@@ -27,9 +27,9 @@ test('改变输入后缺口变更，求解器独立复核且拒绝冲突',async(
  const make=(weekly,stock)=>analyze('订单1700套，8周后交货，周产能'+weekly+'套，每套用2件支架，支架库存'+stock+'件。');
  for(const [r,gap] of [[make(200,3400),100],[make(220,3400),0],[make(200,2000),700],[analyze('计划开60个班，每班40套，复用700套，每周可供200套，还有8周',0),100]]){
   assert.equal(r.constraints.gap,gap);const verified=await check(r);
-  if(process.env.ESURANCE_ENGINE==='ortools')assert.equal(verified.verification,'cp-sat');
+  if(process.env.ECLAIREUR_ENGINE==='ortools')assert.equal(verified.verification,'cp-sat');
  }
- if(process.env.ESURANCE_ENGINE==='ortools'){
+ if(process.env.ECLAIREUR_ENGINE==='ortools'){
   const r=make(200,3400);r.constraints.gap=1;
   await assert.rejects(check(r),e=>e.status===409);
  }

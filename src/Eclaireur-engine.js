@@ -334,5 +334,5 @@ function orderedRows(values,label){
 }
 const engine={states:{noData,noResult},analyze,factory,restaurant,chainRestaurant,retail,workload,barChart,fmt,money};
 if(typeof module!=='undefined'&&module.exports)module.exports=engine;
-else globalThis.EsuranceEngine=engine;
+else globalThis.EclaireurEngine=engine;
 })();

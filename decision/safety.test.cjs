@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-process.env.ESURANCE_LOCAL=fs.mkdtempSync(path.join(os.tmpdir(),'esurance-safety-'));
+process.env.ECLAIREUR_LOCAL=fs.mkdtempSync(path.join(os.tmpdir(),'Eclaireur-safety-'));
 const init=require('./api.cjs');
 test('unverified resource commitments and premature outcomes fail closed',async()=>{
  const a=init(null,'test','a'), b=init(null,'test','b');

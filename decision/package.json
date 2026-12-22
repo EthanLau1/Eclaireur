@@ -1,5 +1,5 @@
 {
-  "name": "esurance-local-decisions",
+  "name": "Eclaireur-local-decisions",
   "private": true,
   "version": "0.3.0",
   "engines": {
@@ -8,6 +8,6 @@
   "scripts": {
     "start": "node start.cjs",
     "test": "node --test *.test.cjs",
-    "test:dual": "ESURANCE_ENGINE=ortools node --test *.test.cjs"
+    "test:dual": "ECLAIREUR_ENGINE=ortools node --test *.test.cjs"
   }
 }

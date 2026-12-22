@@ -1,8 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const fmt=EsuranceEngine.fmt;
-const {noData,noResult}=EsuranceEngine.states;
-const profiles=EsuranceProfiles;
+const fmt=EclaireurEngine.fmt;
+const {noData,noResult}=EclaireurEngine.states;
+const profiles=EclaireurProfiles;
 let catalog=profiles.catalog;
 const modeNames=['gov','biz'];
 const drafts=[['','',''],['','','']];
@@ -92,7 +92,7 @@ function renderCharts(id,charts=[]){
  target.replaceChildren();
  for(const chart of charts){
   if(chart.type==='lines'){
-   target.append(EsuranceCharts.graph(chart));
+   target.append(EclaireurCharts.graph(chart));
    continue;
   }
   const rows=chart.rows.filter(([,value])=>Number.isFinite(value)&&value>=0);
@@ -211,7 +211,7 @@ function show(r,org,dept,demo=false){
  $('visualReport').hidden=!r.visual;
  $('methodDetails').replaceChildren();
  $('visualReport').replaceChildren();
- if(r.visual)EsuranceCharts.render(r);
+ if(r.visual)EclaireurCharts.render(r);
  $('entry').hidden=true;$('question').hidden=true;$('report').hidden=false;
  $('context').textContent=[org,dept].filter(Boolean).join(' · ');
  const government=mode===0;

@@ -18,7 +18,7 @@ function expose(row) {
 
 function workspace(root) {
   const store=open(root);
-  const inbox=path.resolve(process.env.ESURANCE_IMPORT_DIR||path.join(root,'inbox'));
+  const inbox=path.resolve(process.env.ECLAIREUR_IMPORT_DIR||path.join(root,'inbox'));
   fs.mkdirSync(inbox,{recursive:true,mode:0o700});
   let child=null,stopping=false,restart=null,runner=null;
   function start() {
@@ -26,13 +26,13 @@ function workspace(root) {
     runner=randomUUID();
     const id=runner;
     child=fork(path.join(__dirname,'worker.cjs'),[root,id],{
-      env:{...process.env,ESURANCE_IMPORT_DIR:inbox},stdio:['ignore','inherit','inherit','ipc']
+      env:{...process.env,ECLAIREUR_IMPORT_DIR:inbox},stdio:['ignore','inherit','inherit','ipc']
     });
-    child.on('error',err=>console.warn('Esurance 分析进程',err.code||'WORKER_ERROR'));
+    child.on('error',err=>console.warn('Eclaireur 分析进程',err.code||'WORKER_ERROR'));
     child.once('exit',()=>{
       child=null;
       if (!stopping) {
-        try { store.requeue(id); } catch (err) { console.warn('Esurance 等待恢复任务',err.code||'REQUEUE_WAIT'); }
+        try { store.requeue(id); } catch (err) { console.warn('Eclaireur 等待恢复任务',err.code||'REQUEUE_WAIT'); }
         restart=setTimeout(start,700);
         restart.unref();
       }
