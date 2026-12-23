@@ -1,5 +1,7 @@
 # Eclaireur
 
+[中文](#eclaireur) · [English](#eclaireur-english)
+
 Eclaireur 是一个决策支持原型，面向**拥有持续积累的业务数据，希望从历史变化中发现规律，并且能够根据这些规律提前采取行动的组织**。
 
 项目源于杭州 AI 数据大赛中的一个问题：如果上游水质变化总比下游异常早出现，监测人员能否在异常发生前收到提醒，及时安排采样？要回答它，既要核对这种现象在新数据中是否重现，也要扣除数据上报和人员响应所需的时间。
@@ -184,3 +186,190 @@ GitHub 仓库提供 Eclaireur 的前后端技术代码和测试。数据使用�
 本地完整版审计约用时 5 分钟，20 项自动化测试全部通过。两个本机服务返回相同构建号 `618298aee3353a10`，七份来源文件的哈希检查均通过。GitHub 公开代码版另行运行 19 项自动化测试，全部通过。两套验收分别对应各自的版本和数据范围。
 
 本次沿用此前报告中的六案例三种屏宽、在线与离线浏览器验收，以及手动粘贴三张合成表的记录。这两项未重新执行。真实业务中的预测优势与成本收益仍待验证。
+
+# Eclaireur (English)
+
+Eclaireur is a decision support prototype for **organizations that collect operational data over time, want to identify patterns in past changes, and can act on those patterns in advance**.
+
+The project grew out of a question posed during an AI data competition in Hangzhou. If changes in water quality upstream consistently precede anomalies downstream, could monitoring teams receive enough advance warning to arrange sampling in time? Answering that question requires checking whether the pattern recurs in new data and subtracting the time needed for data reporting and staff response.
+
+**The goal** is to identify candidate patterns in historical records and test them against subsequent data. Eclaireur aims to help the people responsible decide when to review a situation and how to allocate resources, then track the effects of their actions.
+
+**Current status** — Eclaireur is a research prototype that runs locally. It can import CSV files in batches, detect trends and abrupt changes, and screen for lead–lag relationships between indicators. It supports historical replay, early warnings, and acknowledgments from designated staff. It has yet to demonstrate that it can reliably predict real-world operational risks, identify causal relationships, or reduce costs. Validation in production environments at government agencies and large enterprises is still pending.
+
+[Technical limits and roadmap](#technical-limits-and-roadmap) · [Comparison with selected tools](#comparison-with-selected-tools) · [Running locally](#running-locally)
+
+## Proposed use case 1 · Public education planning
+
+Governments could use data on births, migration, and current school enrollment to anticipate demand for school places over the next few years.
+
+Demand for places in primary, junior secondary, and senior secondary schools often peaks in different years. Several departments need to work together to decide how to schedule school construction, deploy teachers, and allocate public funds to meet peak demand while avoiding empty school buildings once demand subsides.
+
+The following proposed workflow has yet to be tested in school planning. Departments could combine existing enrollment forecasts, school construction plans, and budgets to flag potential shortages or excess capacity early and inform decisions across departments.
+
+- **Education departments** could plan how to allocate school places, deploy teachers, and reuse buildings across different levels of education.
+- **Construction departments** could use projected demand to assess how large schools should be, when construction should begin, and when the buildings should be ready for handover.
+- **Finance departments** could compare the costs of new construction, renovation, and resource sharing to plan public spending.
+
+Early warnings could help departments plan together for actual future needs, avoid duplicating construction projects, and reduce waste.
+
+## Proposed use case 2 · Coordinating production and sales
+
+Manufacturers could use historical sales, market trends, current inventory, and production capacity to anticipate supply and demand in the period ahead.
+
+If market demand keeps rising and production capacity, raw material supplies, or inventory cannot keep pace, manufacturers may face delivery delays, last-minute purchases, and higher production costs.
+
+In this proposed scenario, which has yet to be implemented and tested in practice, the system would flag potential gaps between supply and demand and other operational risks to help departments decide what to do next.
+
+- **Sales teams** could confirm customer requirements, order quantities, and delivery dates in advance.
+- **Production teams** could assess available capacity and adjust production schedules and staffing accordingly.
+- **Procurement teams** could check raw material stocks, supplier lead times, and purchasing costs in advance.
+- **Finance teams** could arrange funding ahead of time based on purchasing and production plans and assess how changes in costs would affect profits.
+
+Early warnings could help teams coordinate their preparations and reduce the operational risks associated with last-minute purchases, excess inventory, and delayed orders.
+
+## Technical limits and roadmap
+
+P0 prioritizes the scope of analysis and the reliability of results. P1 focuses on whether alerts lead to effective action. All acceptance criteria in the last column are for future work.
+
+| Area | Current capabilities and limitations | Acceptance criteria for the next step |
+| --- | --- | --- |
+| P0 · Data scale | Supports incremental imports. Each CSV file is limited to 512 MiB. Batch analysis retains overall statistics but creates separate groups only for the 12 entities with the most records. Some aggregations run in memory. Distributed computing has yet to be implemented. | Partition the data and run computations across all entities. Check incremental results against a full recomputation. Publish the data volume, runtime, peak memory usage, and results of recovery tests after failures. |
+| P0 · Pattern discovery | Screens for trends, abrupt changes, and lagged relationships within predefined sets of indicators and time windows. It cannot automatically discover patterns of arbitrary complexity. | Expand entity matching across tables and searches across multiple time scales. For each candidate pattern, report where it applies, the total number of independent events, the number of recurrences, and counterexamples. |
+| P0 · Pattern validation | Supports historical replay, holdout testing, and comparisons with simple baselines. Some checks for daily data coverage are flawed. Large numbers of searches can also yield chance matches. | First correct the misclassification of days with incomplete data. Distinguish when events occurred, when source data was synchronized, and when the system wrote the data. Run rolling replays using only the data available at each point in time. Control false positives from multiple testing. Compare false positives, false negatives, and costs on subsequent data excluded from screening. |
+| P1 · Recommended actions | Users can configure recipient roles, alert validity periods, and acknowledgments. The lag between indicators may differ from the time actually available to prepare. | Record delivery times, action deadlines, and handling times. Count how often there was enough time to act. Have the people responsible for each role confirm the available actions and resource constraints. |
+| P1 · Impact of actions | Records acknowledgments and compares some resource allocation options. Real-world evidence of net benefits from taking action is still lacking. | Record whether each action was taken and what followed. Use comparable controls or phased pilots to estimate losses avoided. Subtract the costs of execution, false alarms, and running the system. Report uncertainty. |
+
+For example, suppose an upstream indicator changes 24 hours before a downstream anomaly, but the data arrives 20 hours late and preparing for sampling requires 6 hours. Even with immediate notification, the team would be ready 2 hours too late. This signal should not count as an actionable early warning.
+
+## Comparison with selected tools
+
+This comparison draws on each tool’s official documentation to examine specific capabilities. No performance tests were run on a common dataset. The tools cover different stages of the workflow, so there is no overall ranking.
+
+| Tool | Capabilities to learn from | Gaps in Eclaireur |
+| --- | --- | --- |
+| [Apache Spark Structured Streaming](https://spark.apache.org/docs/latest/streaming/index.html) | Distributed incremental computation, checkpointing, and failure recovery | Eclaireur relies mainly on single-machine jobs and SQLite. Computation and recovery across nodes remain unverified. |
+| [tsfresh](https://tsfresh.readthedocs.io/en/latest/text/feature_filtering.html) | Significance testing for time series features and control of false discoveries across multiple tests | Batch screening lacks equivalent statistical controls. The more candidates are screened, the greater the concern about chance matches. |
+| [DoWhy](https://www.pywhy.org/dowhy/main/user_guide/causal_tasks/estimating_causal_effects/index.html) | Making causal assumptions explicit, identifying and estimating the effects of interventions, and attempting to refute the estimates | The lagged relationships and forecast comparisons currently available cannot establish that taking a particular action would change the outcome. |
+| [Palantir Foundry Actions](https://www.palantir.com/docs/foundry/action-types/overview/) | Using controlled actions to modify business objects and their relationships and trigger downstream workflows | Local messages and acknowledgments for designated roles have yet to be integrated with an organization’s identity management, approval workflows, or operational systems. Their effectiveness in production is unknown. |
+
+## Technical architecture
+
+Eclaireur uses a lightweight web architecture that combines data analysis, backtesting, rule evaluation, and data visualization. The workflow covers data processing, trend analysis, early warnings, and recommendations for action.
+
+### 1. Frontend and data visualization
+
+- **HTML5, CSS3, and JavaScript** power the interactive interfaces for government and enterprise users.
+- **SVG** renders line charts for trends, bar charts, and charts comparing data.
+- **Responsive design** supports access from computers, tablets, and phones.
+
+### 2. Backend and data processing
+
+- **Node.js** provides backend services and handles user input, data queries, and analysis requests.
+- **Python** processes raw data, reruns calculations on historical data, performs statistical analysis, and generates data for display.
+- **A REST API and JSON** enable the frontend and backend to exchange data.
+
+### 3. Data analysis and early warnings
+
+- **Time series analysis** examines how historical data changes over time.
+- **Backtesting** compares past forecasts with actual outcomes to assess forecast errors.
+- **Scenario analysis** projects possible changes under different assumptions about supply and demand, inventory, production capacity, and resource allocation.
+- **The rules engine** uses analytical results and business rules to flag risks, recommend next steps, and identify which departments or roles need to coordinate.
+
+### 4. Data security and deployment
+
+- **SHA-256** verifies data file integrity and confirms which version of the data an analysis used.
+- **Local operation** allows users to start the service locally and work offline.
+- **Data lineage** shows the basis for the analysis, the data sources, and the conditions under which calculations were performed so users can verify the results.
+
+### 5. Planned AI extensions and local deployment recommendations
+
+Future plans include integrating local large language models and AI agents to support questions in natural language, cross-departmental data analysis, proactive risk alerts, and suggestions for tasks that require coordination. Plans also include testing these capabilities in the internal environments of government agencies and enterprises.
+
+**Government agencies and enterprises should prioritize local deployment or deployment in a dedicated internal environment.** Depending on operational and security requirements, run model inference, data storage, and analysis on the organization’s own servers, on its internal network, or in a controlled private cloud. This helps reduce external transfers of sensitive data. Clearly define who can access the data and how they may use it.
+
+Local deployment requires supporting data security and governance measures. We recommend putting each of the following in place before operational use.
+
+- **Data authorization and classification** — Document data sources, intended uses, and the scope of authorization. Set handling and sharing rules according to sensitivity levels.
+- **Authentication and access control** — Grant only the permissions needed for each department, role, and responsibility. Confirm which data may be accessed before conducting cross-departmental analysis.
+- **Data masking and protection in transit** — Mask personal information, trade secrets, and other sensitive content as needed. Configure encryption in transit and at rest, along with key management, to suit the deployment environment.
+- **Limits on model and agent actions** — Restrict tool calls, external network access, and data exports. Require authorized personnel to review and confirm important decisions involving funds, procurement, resource allocation, or similar matters.
+- **Audit logging and operations** — Log data access, model calls, and key operations. Protect and mask logs as needed. Establish procedures for backup and recovery, security updates, and incident response.
+- **Data retention and deletion** — Define retention periods and deletion procedures for inputs, analysis results, logs, and backups. Avoid long-term retention without a clear purpose.
+
+Local deployment gives organizations more direct control over their data and systems. They still need to manage security, assess risks, and meet compliance requirements in the context of their operations. These are deployment recommendations and directions for future development. Each organization should configure and validate the measures against its own policies and applicable requirements before putting them into practice.
+
+## What runs in this repository
+
+The use cases above illustrate the intended direction of the product. The public code currently includes the government and enterprise pages, input parsing, general-purpose rule evaluation, chart components, a local API, and tools for generating CSV summaries, computing SHA-256 hashes, and recalculating forecast errors. The repository excludes case data, past research results, and source reports. It has no integration with large language models, operational systems, or automated task dispatch.
+
+The web interface runs what-if calculations using the quantities entered for the current scenario. It flags missing data and does not display the six data-driven examples from the original workspace. The Python tools process user-supplied local files separately. Their output does not automatically feed into the web interface.
+
+## Running locally
+
+Node.js 22.13 or later is required. The built-in solver is ready to use. Starting the service requires no third-party dependencies.
+
+```sh
+git clone https://github.com/EthanLau1/Eclaireur.git
+cd Eclaireur
+npm start
+```
+
+Open <http://127.0.0.1:8787>. You can also run general calculations offline by opening `src/Eclaireur行动工作台.html` directly in a browser. The service listens only on the local loopback address. To change the port, set the `ECLAIREUR_PORT` environment variable.
+
+With Python 3.9 or later, run `python3 prepare_data.py --help` to view the options for the local processing tool. Keep data and generated results outside this repository.
+
+## Data use and risk management
+
+The project uses data relating to Zhejiang and Hangzhou for local analysis and validation. The intended use, sources, and calculation results need to be checked for each task.
+
+The project focuses on the following risks in data use.
+
+- **Double-counting revisions** — Check for multiple updates to the same business record so that earlier revisions are not added together and treated as actual totals.
+- **Duplicate fields and parsing errors** — Check duplicate columns and their contents to prevent fields from being overwritten or counted more than once in an analysis.
+- **Misuse of forecasts** — Compare model results with simple baselines. Check for false positives and false negatives, and verify when historical data became available.
+- **Misinterpreting data across tables** — Cross-check tables by time and region to identify cases where copies of the same record have been mistaken for independent sources.
+- **Counting derived indicators as separate evidence** — Identify how indicators are calculated from one another so that original indicators and their derivatives are not treated as independent evidence.
+
+In the local “AI 用数把关台” (AI Data Use Review Console) prototype, a controlled interface denies certain predefined high-risk operations and records the grounds for each decision, file hashes, and information still awaiting verification. This mechanism applies only to requests routed through that interface.
+
+The local prototype ran 12 predefined regression tests across five groups of data scenarios. All results matched expectations. Applicability to unseen data and new tasks still requires further validation.
+
+The GitHub repository provides Eclaireur’s frontend and backend code and tests. Data use should comply with the scope of authorization and applicable terms for each source.
+
+## Use and rights
+
+This repository contains Eclaireur’s frontend and backend code, instructions for running it, and essential technical documentation. To meet requirements for data authorization, privacy protection, and compliant use, the repository excludes raw data, operational data, files containing research findings, and related reports.
+
+Before using the software, obtain the necessary legal authorization, then configure the required data locally. Follow applicable laws, regulations, and data use agreements.
+
+## Team and contributors
+
+| Contributor | Role |
+| --- | --- |
+| Ethan 意粉 | Creator |
+
+## Technical progress and current limitations
+
+Business record management and constraint solving have working local implementations. Multi-source intelligence and the validation of leading signals are still at an early stage.
+
+### Batch analysis and collaboration workbench
+
+The workbench supports local CSV uploads, field mapping, background batch imports, duplicate record detection, recovery after interruptions, and directory monitoring for incremental imports. It can analyze trends and abrupt changes, display charts, and trace findings back to the original data rows. Alert policies let users specify recipient roles, validity periods, and trial mode, and control duplicate notifications. The decision module supports resource constraints, acknowledgments tied to specific versions, and messaging between departments once permissions are configured.
+
+These capabilities are currently available in a local prototype. Users need to check whether the data covers each period in full. Independent acceptance testing on December 10, 2026, found that the system could treat partial days as full days when detecting anomalies. The alerting system failed acceptance testing for live use. In the shadow replay, the time identified for taking action also fell after the deadline agreed for that test. Real-world improvements in forecasting, the effectiveness of early warnings, and the balance of costs and benefits remain unproven.
+
+After starting the service, select “批量数据分析” (Batch Data Analysis) on the home page to open the workbench. Uploaded data, the incoming files directory, task records, and the local database are stored in the local runtime directory. The project source code does not include the acceptance test data.
+
+| Technical area | Implemented capabilities | Remaining gaps |
+| --- | --- | --- |
+| **Business modeling and execution** | Defines business objects and their dependencies and stores decision versions in a local SQLite database. Users can enter acknowledgments for designated roles, rerun calculations after changes, and record actual outcomes. | A local operator enters acknowledgments. The system has yet to integrate with actual departmental identities, approval workflows, or external operational systems. |
+| **Constraint optimization** | Compares alternatives by considering demand, inventory, materials, capacity, budgets, and delivery deadlines together. Supports the built-in solver and, optionally, OR-Tools. | The model is limited to one entity, two periods, and one type of internal resource. Joint optimization across multiple factories, materials, and batches requires further development. |
+| **Multi-source intelligence** | Pairs observations by shared timestamps to screen for potential anomalies, divergences, and lagged relationships. Supports incremental local submissions, directory monitoring, alert deduplication, and state recovery from SQLite. | Entity disambiguation across tables and continuous collection from external sources are still missing. Monitoring still relies on local submissions or files in a directory. Completeness checks for some periods have known defects. |
+| **Validation of leading signals** | Supports historical replay, rolling forecasts, and comparisons between signals combined from multiple sources and simple baselines. When timestamps are complete, replay checks whether the data was available at the time of each decision. | Validation has relied mainly on synthetic data. Determining whether the signals consistently provide advance notice requires independent blind testing on held-out time periods using real data, along with testing of causal assumptions. |
+
+### Historical acceptance tests and their scope (only for the versions tested at the time)
+
+The audit of the full local version took about 5 minutes. All 20 automated tests passed. Two local services returned the same build ID, `618298aee3353a10`, and all seven source files passed hash verification. The public GitHub version was tested separately and passed all 19 automated tests. Each set of results applies only to the version and data covered by that assessment.
+
+This assessment carried forward two records from an earlier report. One covered online and offline browser acceptance tests for six cases at three screen widths. The other covered manually pasting three synthetic tables. Neither exercise was repeated. Forecasting advantages and the balance of costs and benefits in real-world operations still need to be verified.
